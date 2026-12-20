@@ -1,9 +1,7 @@
 # Security Policy
 
-## Reporting a Vulnerability
+## Reporting vulnerabilities
 
-Please do not report security vulnerabilities through public GitHub issues.
+Report suspected vulnerabilities through the repository's private [Security Advisories](../../security/advisories/new) channel. Include the affected component, reproduction steps, and potential impact. Avoid posting sensitive information in public issues.
 
-Instead, report them via GitHub's private [Security Advisories](../../security/advisories/new) feature. Include as much detail as possible: a description of the issue, steps to reproduce, and potential impact.
-
-You can expect an acknowledgment within 48 hours and a resolution timeline once the issue is confirmed.
+PackPassport is under development and has not been independently security audited. Production use requires an assessment of authentication, tenant isolation, access grants, and data handling.
