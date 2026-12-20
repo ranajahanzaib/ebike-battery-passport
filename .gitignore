@@ -85,3 +85,15 @@ __pycache__/
 htmlcov/
 
 PLAN.md
+
+.wrangler/
+dist/
+node_modules/
+
+.dev.vars
+.dev.vars.*
+
+playwright-report/
+test-results/
+
+!.dev.vars.example

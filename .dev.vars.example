@@ -1,0 +1,2 @@
+AUTH_URL=http://localhost:3000
+AUTH_SECRET=
