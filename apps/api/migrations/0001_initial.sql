@@ -1,0 +1,18 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE organizations(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE memberships(org_id TEXT REFERENCES organizations(id),user_id TEXT REFERENCES users(id),role TEXT NOT NULL,PRIMARY KEY(org_id,user_id));
+CREATE TABLE credentials(id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),hash TEXT UNIQUE NOT NULL,scope TEXT NOT NULL,revoked INTEGER DEFAULT 0);
+CREATE TABLE models(id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),name TEXT NOT NULL,data TEXT NOT NULL,version INTEGER DEFAULT 1);
+CREATE TABLE shipments(id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),reference TEXT NOT NULL,market TEXT NOT NULL,target_date TEXT NOT NULL);
+CREATE TABLE batteries(id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),model_id TEXT NOT NULL REFERENCES models(id),shipment_id TEXT REFERENCES shipments(id),issuer TEXT NOT NULL,serial TEXT NOT NULL,data TEXT NOT NULL,passport_id TEXT UNIQUE NOT NULL,UNIQUE(org_id,issuer,serial));
+CREATE INDEX batteries_shipment ON batteries(org_id,shipment_id);
+CREATE TABLE revisions(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,battery_id TEXT NOT NULL REFERENCES batteries(id),snapshot TEXT NOT NULL,hash TEXT NOT NULL,published_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TRIGGER immutable_revision BEFORE UPDATE ON revisions BEGIN SELECT RAISE(ABORT,'Immutable revision'); END;
+CREATE TABLE assessments(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,shipment_id TEXT,ruleset TEXT NOT NULL,inputs TEXT NOT NULL,findings TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE events(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,battery_id TEXT NOT NULL REFERENCES batteries(id),type TEXT NOT NULL,description TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE rehearsals(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,passport_id TEXT NOT NULL,payload TEXT NOT NULL,response TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE audit(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,action TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE access_requests(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,passport_id TEXT NOT NULL,requester TEXT NOT NULL,purpose TEXT NOT NULL,status TEXT DEFAULT 'pending');
+CREATE TABLE imports(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,hash TEXT NOT NULL,result TEXT NOT NULL,UNIQUE(org_id,hash));
+CREATE TABLE labels(id TEXT PRIMARY KEY,org_id TEXT NOT NULL,passport_id TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
