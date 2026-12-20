@@ -1,0 +1,5 @@
+{
+  "name": "@packpassport/passport-schema",
+  "private": true,
+  "type": "module"
+}
